@@ -1,0 +1,17 @@
+# Compiled binaries
+minios
+
+# Object files
+*.o
+
+# Backup files
+*.save
+*.bak
+*~
+
+# Temporary files
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
