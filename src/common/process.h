@@ -1,3 +1,4 @@
+
 #ifndef PROCESS_H
 #define PROCESS_H
 
@@ -17,6 +18,7 @@ typedef struct {
 
     int priority;
     int original_priority;
+    int tickets;
 
     int arrival_time;
     int completion_time;
@@ -34,4 +36,6 @@ typedef struct {
 
 const char *state_name(ProcessState state);
 int change_state(Process *p, ProcessState new_state, int tick);
+void set_trace_enabled(int enabled);
+
 #endif

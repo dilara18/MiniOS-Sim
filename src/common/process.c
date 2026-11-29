@@ -1,6 +1,12 @@
-
 #include <stdio.h>
 #include "process.h"
+
+static int trace_enabled = 0;
+
+void set_trace_enabled(int enabled)
+{
+    trace_enabled = enabled;
+}
 
 const char *state_name(ProcessState state)
 {
@@ -51,11 +57,13 @@ int change_state(Process *p, ProcessState new_state, int tick)
 
     p->state = new_state;
 
-    printf("t=%d P%d %s -> %s\n",
-           tick,
-           p->pid,
-           state_name(old_state),
-           state_name(new_state));
+    if (trace_enabled) {
+        printf("t=%d P%d %s -> %s\n",
+               tick,
+               p->pid,
+               state_name(old_state),
+               state_name(new_state));
+    }
 
     return 1;
 }

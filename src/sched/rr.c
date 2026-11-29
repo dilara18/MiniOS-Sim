@@ -3,7 +3,7 @@
 #include "../common/process.h"
 #include "ready_queue.h"
 
-#define TIME_QUANTUM 2
+#define TIME_QUANTUM 4
 
 static int admit_arrivals(Process processes[],
                           int count,
