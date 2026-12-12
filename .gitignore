@@ -18,3 +18,4 @@ minios
 results.csv
 *.backup
 *.backup,
+tests/test_input

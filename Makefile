@@ -15,13 +15,20 @@ SRC = src/main.c \
       src/sched/lottery.c
 
 TARGET = minios
+TEST_TARGET = tests/test_input
 
 all: $(TARGET)
 
 $(TARGET): $(SRC)
 	$(CC) $(CFLAGS) -Isrc $(SRC) -o $(TARGET) $(LDFLAGS)
 
-clean:
-	rm -f $(TARGET)
+$(TEST_TARGET): tests/test_input.c src/common/input.c src/common/input.h src/common/process.h
+	$(CC) $(CFLAGS) -Isrc tests/test_input.c src/common/input.c -o $(TEST_TARGET) $(LDFLAGS)
 
-.PHONY: all clean
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
+
+clean:
+	rm -f $(TARGET) $(TEST_TARGET) tests/.input_test_tmp.txt
+
+.PHONY: all test clean
