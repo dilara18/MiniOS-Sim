@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,11 +10,13 @@ static int write_test_file(const char *content)
 {
     FILE *file = fopen(TEMP_FILE, "w");
 
-    if (file == NULL)
+    if (file == NULL) {
         return 0;
+    }
 
     fputs(content, file);
     fclose(file);
+
     return 1;
 }
 
@@ -49,11 +52,17 @@ static int run_test(const char *name,
 int main(void)
 {
     int passed = 0;
-    int total = 9;
+    int total = 10;
 
     passed += run_test(
         "Valid workload",
         "1 0 2 3 2 1\n2 1 1 1\n",
+        1, 10
+    );
+
+    passed += run_test(
+        "Minimum valid workload",
+        "1 0 0 1\n",
         1, 10
     );
 
@@ -93,11 +102,11 @@ int main(void)
         0, 1
     );
 
-    /* 31 is the largest valid odd burst count. */
     char workload[4096] = "1 0 2";
 
-    for (int i = 0; i < 31; i++)
+    for (int i = 0; i < 31; i++) {
         strcat(workload, " 1");
+    }
 
     strcat(workload, "\n");
 
@@ -107,13 +116,13 @@ int main(void)
         1, 10
     );
 
-    /* 32 bursts are invalid because the count must be even. */
     strcpy(workload, "2 0 2");
 
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < 32; i++) {
         strcat(workload, " 1");
+    }
 
-    strcat(workload, "\\n");
+    strcat(workload, "\n");
 
     passed += run_test(
         "Invalid even burst count (32)",

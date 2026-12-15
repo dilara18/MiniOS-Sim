@@ -108,6 +108,7 @@ make test
 The test suite checks:
 
 - Valid workload input
+- Minimum valid workload input
 - Negative burst values
 - Duplicate process IDs
 - Empty workload files
@@ -120,7 +121,7 @@ The test suite checks:
 Expected successful test summary:
 
 ```text
-Test results: 9/9 passed
+Test results: 10/10 passed
 ```
 
 ## Expected Output
