@@ -151,3 +151,17 @@ Remove generated executables:
 ```bash
 make clean
 ```
+
+## Milestone 2
+
+Student number: 240704017, variant v = 25 (lottery, smokers, next, lfu).
+
+    ./minios variant 240704017 [--workload | --refs]
+    ./minios sync race -t 8 -n 100000 [--unsafe]
+    ./minios sync pc -p 3 -c 3 -b 5 -n 100 [--seed S]
+    ./minios sync philo -n 5 -m 100 --strategy naive|ordered|waiter [--seed S]
+    ./minios sync smokers -n 20 [--seed S]
+    ./minios deadlock bank tests/m2/bank.txt
+    ./minios deadlock detect tests/m2/detect.txt
+
+Checks: `make test`, `make asan`, `make tsan`.

@@ -1,0 +1,9 @@
+  T0 can finish
+Deadlocked: T1 T2 T3 T4
+Terminate T4
+Available: 0 0 2
+  T0 can finish
+  T2 can finish
+  T3 can finish
+  T1 can finish
+NO DEADLOCK

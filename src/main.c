@@ -5,6 +5,9 @@
 #include "common/process.h"
 #include "common/input.h"
 #include "common/simulation.h"
+#include "variant/variant.h"
+#include "sync/sync.h"
+#include "deadlock/deadlock.h"
 
 #define CSV_FILE "results.csv"
 
@@ -236,6 +239,13 @@ static void print_comparison(const Process processes[], int process_count)
 
 int main(int argc, char *argv[])
 {
+    if (argc > 1 && strcmp(argv[1], "variant") == 0)
+        return variant_command(argc - 1, argv + 1);
+    if (argc > 1 && strcmp(argv[1], "sync") == 0)
+        return sync_command(argc - 1, argv + 1);
+    if (argc > 1 && strcmp(argv[1], "deadlock") == 0)
+        return deadlock_command(argc - 1, argv + 1);
+
     if (argc < 3 || argc > 5) {
         print_usage(argv[0]);
         return 1;
