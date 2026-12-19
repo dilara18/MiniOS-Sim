@@ -165,3 +165,28 @@ Student number: 240704017, variant v = 25 (lottery, smokers, next, lfu).
     ./minios deadlock detect tests/m2/detect.txt
 
 Checks: `make test`, `make asan`, `make tsan`.
+## M2 Expected Results
+
+### Race Condition (Mutex Mode)
+
+```bash
+./minios sync race -t 8 -n 100000
+```
+
+Expected and actual counter: 800000
+(8 threads x 100000 increments).
+The mutex protects the shared counter.
+
+### Deadlock Detection and Recovery
+
+```bash
+./minios deadlock detect tests/m2/detect.txt
+```
+
+Expected result: T1, T2, T3 and T4 are
+detected as deadlocked.
+T4 is terminated, allowing the remaining
+threads to finish.
+The final output is `NO DEADLOCK`.
+
+Both examples were tested successfully.
