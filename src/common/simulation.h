@@ -54,4 +54,8 @@ int simulate(Process processes[],
              int quantum,
              SimulationResult *result);
 
+int simulate_with_options(Process processes[], int process_count,
+                          SchedulingPolicy policy, int quantum,
+                          int switch_cost, int aging, SimulationResult *result);
+
 #endif

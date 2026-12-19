@@ -36,6 +36,7 @@ $(TEST_TARGET): tests/test_input.c src/common/input.c src/common/input.h src/com
 
 test: $(TEST_TARGET) $(TARGET)
 	./$(TEST_TARGET)
+	sh tests/m1/run.sh
 	sh tests/m2/run.sh
 
 asan:

@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <limits.h>
+#include <stdlib.h>
 #include "simulation.h"
 
-#define AGING_INTERVAL 3
 #define RR_QUANTUM 4
 #define MAX_SIMULATION_TIME 10000000
 
@@ -51,7 +51,7 @@ static int all_terminated(Process processes[], int count)
     return 1;
 }
 
-/* Tie-breaking: earlier ready time, then earlier arrival, then lower PID. */
+/* Tie-breaking: earlier READY entry, then lower PID. */
 static int better_tie(Process *a, Process *b)
 {
     if (b == NULL)
@@ -60,21 +60,25 @@ static int better_tie(Process *a, Process *b)
     if (a->ready_since != b->ready_since)
         return a->ready_since < b->ready_since;
 
-    if (a->arrival_time != b->arrival_time)
-        return a->arrival_time < b->arrival_time;
-
     return a->pid < b->pid;
 }
 
-static int effective_priority(Process *p)
+static int effective_priority(const Process *p, int aging)
 {
-    int age_bonus = p->waiting_time / AGING_INTERVAL;
-    return p->priority - age_bonus;
+    int bonus = aging > 0 ? p->waiting_time / aging : 0;
+    return bonus >= p->original_priority ? 0 : p->original_priority - bonus;
+}
+
+static int compare_pid(const void *a, const void *b)
+{
+    const Process *p = a;
+    const Process *q = b;
+    return (p->pid > q->pid) - (p->pid < q->pid);
 }
 
 /* Select one READY process according to the requested policy. */
 static int select_ready(Process processes[], int count,
-                       SchedulingPolicy policy)
+                       SchedulingPolicy policy, int aging)
 {
     int best = -1;
 
@@ -112,11 +116,11 @@ static int select_ready(Process processes[], int count,
                 break;
 
             case PRIORITY_POLICY:
-                if (effective_priority(candidate) <
-                    effective_priority(current_best))
+                if (effective_priority(candidate, aging) <
+                    effective_priority(current_best, aging))
                     choose = 1;
-                else if (effective_priority(candidate) ==
-                         effective_priority(current_best))
+                else if (effective_priority(candidate, aging) ==
+                         effective_priority(current_best, aging))
                     choose = better_tie(candidate, current_best);
                 break;
 
@@ -157,7 +161,7 @@ static int select_rr(Process processes[], int count,
 
 static int simulate_internal(Process processes[], int process_count,
                             SchedulingPolicy policy, int quantum,
-                            SimulationResult *result)
+                            int switch_cost, int aging, SimulationResult *result)
 {
     Process sim[MAX_PROCESSES];
     int io_pending[MAX_PROCESSES] = {0};
@@ -171,6 +175,8 @@ static int simulate_internal(Process processes[], int process_count,
     int cpu_busy = 0;
     int last_pid = -1;
     int context_switches = 0;
+    int switch_remaining = 0;
+    int switching = 0;
 
     if (process_count <= 0 || process_count > MAX_PROCESSES)
         return 0;
@@ -181,13 +187,14 @@ static int simulate_internal(Process processes[], int process_count,
     if (policy < FCFS_POLICY || policy > RR_POLICY)
         return 0;
 
-    if (policy == RR_POLICY && quantum <= 0)
+    if (quantum <= 0 || switch_cost < 0 || aging < 0)
         return 0;
 
     if (policy != RR_POLICY)
         quantum = RR_QUANTUM;
 
     memcpy(sim, processes, sizeof(Process) * (size_t)process_count);
+    qsort(sim, (size_t)process_count, sizeof(sim[0]), compare_pid);
 
     for (int i = 0; i < process_count; i++) {
         if (sim[i].arrival_time < 0 ||
@@ -217,68 +224,99 @@ static int simulate_internal(Process processes[], int process_count,
         if (time >= MAX_SIMULATION_TIME)
             return 0;
 
-        /* Admit newly arrived processes. */
+        /* New arrivals and completed I/O enter READY together in PID order. */
         for (int i = 0; i < process_count; i++) {
             if (sim[i].state == NEW && sim[i].arrival_time <= time) {
                 change_state(&sim[i], READY, time);
-                sim[i].ready_since = time;
-                ready_order[i] = order_counter++;
-            }
-        }
-
-        /* Complete I/O and return processes to the READY queue. */
-        for (int i = 0; i < process_count; i++) {
-            if (io_pending[i] && io_finish[i] <= time) {
+            } else if (io_pending[i] && io_finish[i] <= time) {
                 io_pending[i] = 0;
                 change_state(&sim[i], READY, time);
-                sim[i].ready_since = time;
-                ready_order[i] = order_counter++;
                 sim[i].remaining_time =
                     sim[i].bursts[sim[i].current_burst_index];
+            } else {
+                continue;
             }
+            sim[i].ready_since = time;
+            ready_order[i] = order_counter++;
         }
 
-        /* RR quantum expired: place the running process at queue tail. */
-        if (policy == RR_POLICY && current != -1 && rr_used >= quantum) {
-            change_state(&sim[current], READY, time);
-            sim[current].ready_since = time;
-            ready_order[current] = order_counter++;
-            current = -1;
-            rr_used = 0;
+        /* Keep the selected process READY during context-switch overhead. */
+        if (switch_remaining > 0) {
+            if (!add_gantt_segment(result, 0, time, time + 1))
+                return 0;
+            for (int i = 0; i < process_count; i++)
+                if (sim[i].state == READY)
+                    sim[i].waiting_time++;
+            switch_remaining--;
+            time++;
+            continue;
         }
 
-        /* Preemptive policies reconsider the running process each tick. */
-        if (policy == SRTF_POLICY || policy == PRIORITY_POLICY) {
-            int best_ready = select_ready(sim, process_count, policy);
+        if (!switching) {
+            /* RR quantum expired: place the running process at queue tail. */
+            if (policy == RR_POLICY && current != -1 && rr_used >= quantum) {
+                change_state(&sim[current], READY, time);
+                sim[current].ready_since = time;
+                ready_order[current] = order_counter++;
+                current = -1;
+                rr_used = 0;
+            }
 
-            if (current == -1) {
-                current = best_ready;
-            } else if (best_ready != -1) {
-                int should_preempt = 0;
+            /* Preemptive policies reconsider the running process each tick. */
+            if (policy == SRTF_POLICY || policy == PRIORITY_POLICY) {
+                int best_ready = select_ready(sim, process_count, policy, aging);
 
-                if (policy == SRTF_POLICY) {
-                    should_preempt =
-                        sim[best_ready].remaining_time <
-                        sim[current].remaining_time;
-                } else {
-                    should_preempt =
-                        effective_priority(&sim[best_ready]) <
-                        effective_priority(&sim[current]);
-                }
-
-                if (should_preempt) {
-                    change_state(&sim[current], READY, time);
-                    sim[current].ready_since = time;
-                    ready_order[current] = order_counter++;
+                if (current == -1) {
                     current = best_ready;
+                } else if (best_ready != -1) {
+                    int should_preempt = 0;
+
+                    if (policy == SRTF_POLICY) {
+                        should_preempt =
+                            sim[best_ready].remaining_time <
+                            sim[current].remaining_time;
+                    } else {
+                        should_preempt =
+                            effective_priority(&sim[best_ready], aging) <
+                            effective_priority(&sim[current], aging);
+                    }
+
+                    if (should_preempt) {
+                        change_state(&sim[current], READY, time);
+                        sim[current].ready_since = time;
+                        ready_order[current] = order_counter++;
+                        current = best_ready;
+                    }
                 }
+            } else if (current == -1) {
+                if (policy == RR_POLICY)
+                    current = select_rr(sim, process_count, ready_order);
+                else
+                    current = select_ready(sim, process_count, policy, aging);
             }
-        } else if (current == -1) {
-            if (policy == RR_POLICY)
-                current = select_rr(sim, process_count, ready_order);
-            else
-                current = select_ready(sim, process_count, policy);
+
         }
+
+        /* Count changes between processes, and charge overhead before dispatch. */
+        if (current != -1 && sim[current].state == READY && !switching &&
+            last_pid != -1 && last_pid != sim[current].pid) {
+            context_switches++;
+            last_pid = sim[current].pid;
+            if (switch_cost > 0) {
+                switching = 1;
+                switch_remaining = switch_cost;
+                /* Charge the first idle tick now; later ticks admit arrivals. */
+                if (!add_gantt_segment(result, 0, time, time + 1))
+                    return 0;
+                for (int i = 0; i < process_count; i++)
+                    if (sim[i].state == READY)
+                        sim[i].waiting_time++;
+                switch_remaining--;
+                time++;
+                continue;
+            }
+        }
+        switching = 0;
 
         /* Dispatch selected process. */
         if (current != -1 && sim[current].state == READY) {
@@ -308,9 +346,6 @@ static int simulate_internal(Process processes[], int process_count,
         if (!add_gantt_segment(result, sim[current].pid,
                               time, time + 1))
             return 0;
-
-        if (last_pid != -1 && last_pid != sim[current].pid)
-            context_switches++;
 
         last_pid = sim[current].pid;
 
@@ -346,6 +381,8 @@ static int simulate_internal(Process processes[], int process_count,
 
                 change_state(&sim[current], WAITING, time);
                 io_pending[current] = 1;
+                if (io_duration > INT_MAX - time)
+                    return 0;
                 io_finish[current] = time + io_duration;
 
                 current = -1;
@@ -413,5 +450,13 @@ int simulate(Process processes[], int process_count,
              SimulationResult *result)
 {
     return simulate_internal(processes, process_count,
-                           policy, quantum, result);
+                           policy, quantum, 0, 0, result);
+}
+
+int simulate_with_options(Process processes[], int process_count,
+                          SchedulingPolicy policy, int quantum,
+                          int switch_cost, int aging, SimulationResult *result)
+{
+    return simulate_internal(processes, process_count, policy, quantum,
+                             switch_cost, aging, result);
 }

@@ -38,44 +38,35 @@ make
 
 ## Running the Program
 
-Run a single scheduling algorithm:
+Run the five required schedulers:
 
 ```bash
-./minios tests/sched-io.txt FCFS
+./minios sched -a fcfs tests/sched-io.txt
+./minios sched -a sjf tests/sjf-shortest.txt
+./minios sched -a srtf tests/sched-io.txt
+./minios sched -a prio --aging 3 tests/priority-aging.txt
+./minios sched -a rr -q 2 tests/rr-quantum.txt
 ```
 
-Other supported algorithms:
+The default quantum is 4. Aging is disabled unless `--aging N` is
+provided. Context switch cost defaults to 0; use `-c C` to add idle
+ticks between different processes.
 
 ```bash
-./minios tests/sched-io.txt SJF
-./minios tests/sched-io.txt SRTF
-./minios tests/sched-io.txt PRIORITY
-./minios tests/sched-io.txt RR
+./minios sched -a fcfs --trace tests/sched-io.txt
+./minios sched -a fcfs -c 2 tests/sched-io.txt
+./minios sched -a fcfs --csv tests/sched-io.txt
+./minios sched --compare -q 2 tests/sched-io.txt
 ```
 
-Enable execution trace:
+CSV mode prints only the required header and per-process rows, in PID
+order. Redirect standard output to a file if needed:
 
 ```bash
-./minios tests/sched-io.txt FCFS --trace
+./minios sched -a fcfs --csv tests/sched-io.txt > results.csv
 ```
 
-Export simulation results to CSV:
-
-```bash
-./minios tests/sched-io.txt FCFS --csv
-```
-
-Compare all scheduling algorithms:
-
-```bash
-./minios tests/sched-io.txt --compare
-```
-
-Export comparison results:
-
-```bash
-./minios tests/sched-io.txt --compare --csv
-```
+The old positional syntax is still accepted as an alias.
 
 ## Workload File Format
 
@@ -99,7 +90,7 @@ Empty lines and lines starting with `#` are ignored.
 
 ## Testing
 
-Run the automated input validation tests:
+Run the automated input, scheduling and M2 tests:
 
 ```bash
 make test
@@ -121,7 +112,7 @@ The test suite checks:
 Expected successful test summary:
 
 ```text
-Test results: 10/10 passed
+Test results: 11/11 passed
 ```
 
 ## Expected Output
