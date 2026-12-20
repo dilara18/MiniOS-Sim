@@ -1,0 +1,8 @@
+page=0 FAULT offset=0 physical=0
+page=1 FAULT offset=1 physical=17
+page=0 HIT offset=2 physical=2
+page=2 FAULT victim=1 offset=1 physical=17
+page=1 FAULT victim=0 offset=3 physical=3
+References: 5
+Page faults: 4
+Hit ratio: 0.2000

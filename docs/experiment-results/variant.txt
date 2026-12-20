@@ -1,0 +1,5 @@
+v = 25
+scheduler: lottery
+sync: smokers
+allocator: next
+page replacement: lfu

@@ -1,0 +1,26 @@
+
+========== FCFS RESULTS ==========
+
+Gantt Chart:
+| P1 0-12 | P2 12-30 | P3 30-39 | P4 39-55 | P5 55-61 | P6 61-75 | P7 75-95 | P8 95-103 |
+
+Process Metrics:
+--------------------------------------------------------------------------
+PID    Arrival  Completion   Turnaround   Waiting    Response  
+--------------------------------------------------------------------------
+P1     0        12           12           0          0         
+P2     1        30           29           11         11        
+P3     2        39           37           28         28        
+P4     4        55           51           35         35        
+P5     5        61           56           50         50        
+P6     6        75           69           55         55        
+P7     7        95           88           68         68        
+P8     8        103          95           87         87        
+--------------------------------------------------------------------------
+
+Average Turnaround Time: 54.62
+Average Waiting Time:    41.75
+Average Response Time:   41.75
+CPU Utilization:         100.00%
+Throughput:              7.77 processes/100 ticks
+Context Switches:        7

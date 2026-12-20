@@ -1,0 +1,26 @@
+
+========== LOTTERY RESULTS ==========
+
+Gantt Chart:
+| P1 0-2 | P3 2-4 | P5 4-6 | P7 6-8 | P6 8-9 | P8 9-10 | P2 10-11 | P3 11-13 | P7 13-14 | P1 14-15 | P8 15-16 | P5 16-17 | P7 17-19 | P6 19-21 | P4 21-22 | P2 22-24 | P1 24-26 | IDLE 26-28 | P4 28-29 | IDLE 29-30 | P2 30-31 | IDLE 31-33 | P4 33-34 |
+
+Process Metrics:
+--------------------------------------------------------------------------
+PID    Arrival  Completion   Turnaround   Waiting    Response  
+--------------------------------------------------------------------------
+P1     0        26           26           12         0         
+P2     1        31           30           17         9         
+P3     2        13           11           3          0         
+P4     3        34           31           18         18        
+P5     4        17           13           7          0         
+P6     5        21           16           8          3         
+P7     6        19           13           1          0         
+P8     7        16           9            3          2         
+--------------------------------------------------------------------------
+
+Average Turnaround Time: 18.62
+Average Waiting Time:    8.62
+Average Response Time:   4.00
+CPU Utilization:         85.29%
+Throughput:              23.53 processes/100 ticks
+Context Switches:        19

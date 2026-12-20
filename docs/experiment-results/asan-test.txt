@@ -1,0 +1,86 @@
+./tests/test_input
+Error on line 1: Burst values must be positive integers.
+Error on line 2: Duplicate PID 1.
+Error: Workload file contains no processes.
+Error on line 1: Invalid numeric value.
+Error on line 1: PID must be positive, arrival and priority must be non-negative.
+Error on line 2: Maximum process count exceeded.
+Error on line 1: Invalid CPU/I/O burst sequence.
+[PASS] Valid workload
+
+Minimum valid workload with trailing newline
+Accepted records: 1
+Input lines: 1
+Accepted record: 1 0 0 1
+[PASS] Minimum valid workload with trailing newline
+
+Minimum valid workload without trailing newline
+Accepted records: 1
+Input lines: 1
+Accepted record: 1 0 0 1
+[PASS] Minimum valid workload without trailing newline
+[PASS] Negative burst
+[PASS] Duplicate PID
+[PASS] Empty workload
+[PASS] Invalid numeric value
+[PASS] Negative arrival time
+[PASS] Maximum process count exceeded
+[PASS] Maximum valid burst count (31)
+[PASS] Invalid even burst count (32)
+
+Test results: 11/11 passed
+sh tests/m1/run.sh
+PASS rr-worked
+PASS fcfs-io
+PASS sjf-shortest
+PASS srtf-preempt
+PASS priority-preempt
+PASS rr-pid-order
+PASS context-switch-cost
+PASS priority-aging
+PASS worked-gantt-and-switches
+PASS invalid-quantum
+sh tests/m2/run.sh
+PASS bank
+PASS detect
+PASS nodeadlock
+PASS variant
+PASS variant-check
+sh tests/final/run.sh
+PASS prefixed
+PASS lottery
+PASS pages-check (FIFO LRU OPT LFU)
+PASS Belady anomaly
+PASS addresses
+PASS alloc-merge
+PASS alloc-merge
+PASS alloc-merge
+PASS alloc-next
+PASS kernel-check
+PASS kernel-simple
+PASS producer-consumer
+PASS smokers
+PASS philosophers-ordered
+PASS philosophers-waiter
+PASS philosophers-naive
+PASS bank-extra
+PASS race-mutex
+PASS allocator-policy-differences
+sh tests/audit/run.sh
+PASS audit-trace-order
+PASS audit-io-order
+PASS audit-single-frame
+PASS audit-single-frame
+PASS audit-single-frame
+PASS audit-single-frame
+PASS audit-single-frame
+PASS audit-next-inside-free
+PASS audit-bank-prediction
+PASS bonus-hrn
+PASS audit-clock
+PASS invalid-frame-count
+PASS invalid-page-size
+PASS invalid-negative-address
+PASS invalid-wrong-file
+PASS invalid-unknown-variant
+PASS invalid-unsupported-capstone

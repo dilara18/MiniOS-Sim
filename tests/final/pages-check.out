@@ -1,0 +1,4 @@
+fifo 15
+lru 12
+opt 9
+lfu 13

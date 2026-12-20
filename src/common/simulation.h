@@ -2,6 +2,7 @@
 #define SIMULATION_H
 
 #include "process.h"
+#include <stdint.h>
 
 #define MAX_PROCESSES 100
 #define MAX_GANTT_SEGMENTS 10000
@@ -11,7 +12,9 @@ typedef enum {
     SJF_POLICY,
     SRTF_POLICY,
     PRIORITY_POLICY,
-    RR_POLICY
+    RR_POLICY,
+    LOTTERY_POLICY,
+    HRN_POLICY
 } SchedulingPolicy;
 
 typedef struct {
@@ -22,6 +25,7 @@ typedef struct {
 
 typedef struct {
     int pid;
+    int pid_prefixed;
     int arrival_time;
     int completion_time;
     int turnaround_time;
@@ -57,5 +61,7 @@ int simulate(Process processes[],
 int simulate_with_options(Process processes[], int process_count,
                           SchedulingPolicy policy, int quantum,
                           int switch_cost, int aging, SimulationResult *result);
+
+void set_scheduler_seed(uint32_t seed);
 
 #endif

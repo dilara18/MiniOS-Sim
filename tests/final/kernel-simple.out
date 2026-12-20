@@ -1,0 +1,9 @@
+t=0 P1 ADMITTED [0-9]
+t=1 P1 REQ 1 GRANTED
+t=2 P1 TERMINATED
+t=2 P2 ADMITTED [0-9]
+t=4 P2 TERMINATED
+| P1 0-2 | P2 2-4 |
+PID Arrival Admission Completion Blocked
+P1 0 0 2 0
+P2 0 2 4 0

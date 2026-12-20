@@ -21,7 +21,9 @@ SRC = src/main.c \
       src/sync/pc.c \
       src/sync/philo.c \
       src/sync/smokers.c \
-      src/deadlock/deadlock.c
+      src/deadlock/deadlock.c \
+      src/mem/mem.c \
+      src/run/run.c
 
 TARGET = minios
 TEST_TARGET = tests/test_input
@@ -38,6 +40,8 @@ test: $(TEST_TARGET) $(TARGET)
 	./$(TEST_TARGET)
 	sh tests/m1/run.sh
 	sh tests/m2/run.sh
+	sh tests/final/run.sh
+	sh tests/audit/run.sh
 
 asan:
 	$(CC) $(CFLAGS) -g -fsanitize=address,undefined -Isrc $(SRC) -o $(TARGET) $(LDFLAGS)

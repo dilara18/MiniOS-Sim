@@ -14,6 +14,7 @@ typedef enum {
 
 typedef struct {
     int pid;
+    int pid_prefixed;
     ProcessState state;
 
     int priority;

@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-MiniOS-Sim is a CPU scheduling simulation project developed in C.
-It simulates different CPU scheduling algorithms and compares their
-performance using process execution metrics.
+MiniOS-Sim is an operating system simulator developed in C11 using POSIX threads.
+It implements CPU scheduling, synchronization, deadlock handling, memory
+management and the integrated-kernel capstone.
 
 ## Supported Scheduling Algorithms
 
@@ -90,7 +90,7 @@ Empty lines and lines starting with `#` are ignored.
 
 ## Testing
 
-Run the automated input, scheduling and M2 tests:
+Run the automated input, M1, M2, final and audit tests:
 
 ```bash
 make test
@@ -109,7 +109,7 @@ The test suite checks:
 - Maximum valid burst count (31)
 - Invalid even burst count (32)
 
-Expected successful test summary:
+The input tests print the following summary; the remaining suites print PASS/FAIL per case. The final local run passed 62 cases:
 
 ```text
 Test results: 11/11 passed
@@ -181,3 +181,61 @@ threads to finish.
 The final output is `NO DEADLOCK`.
 
 Both examples were tested successfully.
+
+## Final submission
+
+Student number: 240704017. Personal variant: lottery, smokers, next fit,
+LFU. Capstone option 1: integrated kernel. Bonus choices: HRN scheduling and Clock replacement.
+
+```bash
+./minios variant 240704017
+./minios variant 240704017 --workload > personal.txt
+./minios variant 240704017 --refs
+./minios sched -a lottery -q 2 --seed 1 personal.txt
+./minios mem alloc -a next -m 40 tests/final/alloc-next.txt
+./minios mem page -a lfu -f 3 --pages --trace tests/final/pages-check.txt
+./minios mem page -a lru -f 2 -p 16 tests/final/addresses.txt
+./minios run tests/final/kernel-check.txt
+```
+
+Allocation algorithms: first, best, worst, next.
+Page algorithms: fifo, lru, opt, lfu (required), plus clock (bonus).
+HRN is also included as an optional scheduler. The file-system capstone
+and other variant choices are not selected.
+
+Run all regression tests with `make clean && make test`.
+For sanitizer tests, use `make asan` then `make test`. For ThreadSanitizer
+safe modes, build with `make tsan`, then run:
+
+```bash
+./minios sync race -t 8 -n 100000
+./minios sync pc -p 3 -c 2 -b 4 -n 40 --seed 1
+./minios sync philo -n 5 -m 10 --strategy ordered --seed 1
+./minios sync philo -n 5 -m 10 --strategy waiter --seed 1
+./minios sync smokers -n 20 --seed 1
+```
+
+Do not use the sanitizer-clean claim for the intentionally unsafe modes.
+The naive philosophers case deliberately exits with status 2.
+
+After recording the hand predictions independently, collect the report
+measurements from a normal build using `sh docs/collect_experiments.sh`.
+The technical report is in [docs/REPORT.pdf](docs/REPORT.pdf). The measured
+experiment files and ASan test output are in docs/experiment-results/.
+The audit revision passed 62 local test cases. TSan could not start in the
+student WSL environment (unexpected memory mapping); a separate Debian Linux
+verification of the audit revision completed all five safe modes without
+reported TSan warnings. See docs/TSan-verification.txt. Hidden grader tests
+were not available. Video is not included under the updated requirements.
+
+AI assistance: ChatGPT helped inspect, edit and test the implementation,
+perform worked calculations, analyze real experiment results and prepare
+the report. The worked calculations are not claimed to be independent
+blind predictions.
+
+Bonus commands:
+
+```bash
+./minios sched -a hrn tests/final/lottery.txt
+./minios mem page -a clock -f 3 --pages tests/final/pages-check.txt
+```

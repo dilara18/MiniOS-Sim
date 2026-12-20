@@ -1,0 +1,6 @@
+strategy: waiter
+P0 meals=10 longest_wait=0.0007 s
+P1 meals=10 longest_wait=0.0004 s
+P2 meals=10 longest_wait=0.0004 s
+P3 meals=10 longest_wait=0.0008 s
+P4 meals=10 longest_wait=0.0007 s

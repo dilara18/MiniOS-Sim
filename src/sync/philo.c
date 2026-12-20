@@ -15,6 +15,8 @@ static int waiting[MAXP];  /* philosopher -> fork wanted, -1 if none */
 static int eaten[MAXP];
 static double longest[MAXP];
 static long progress;
+static int left_ready;
+static pthread_cond_t all_left = PTHREAD_COND_INITIALIZER;
 static int finished;
 static int count_p, meals_each, naive, waiter;
 
@@ -65,8 +67,17 @@ static void *philosopher(void *arg)
         if (waiter)
             csem_wait(&table);
         take(p, first);
-        if (naive)
-            sync_sleep_us(50000); /* lets everybody get the left fork */
+        /* For the demonstration, every philosopher holds its left fork
+           before anyone tries the right fork on the first meal. */
+        if (naive && m == 0) {
+            pthread_mutex_lock(&lock);
+            left_ready++;
+            if (left_ready == count_p)
+                pthread_cond_broadcast(&all_left);
+            while (left_ready < count_p)
+                pthread_cond_wait(&all_left, &lock);
+            pthread_mutex_unlock(&lock);
+        }
         take(p, second);
 
         double waited = sync_now() - asked;

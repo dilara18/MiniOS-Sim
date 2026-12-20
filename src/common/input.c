@@ -15,7 +15,7 @@ static int parse_integer(const char *token, int *value)
 
     long parsed = strtol(token, &end, 10);
 
-    if (errno != 0 || *end != '\0' ||
+    if (errno != 0 || end == token || *end != '\0' ||
         parsed < INT_MIN || parsed > INT_MAX) {
         return 0;
     }
@@ -51,11 +51,17 @@ int load_processes(const char *filename,
     while (fgets(line, sizeof(line), file) != NULL) {
 
         line_number++;
+        if (strlen(line) == sizeof(line) - 1 &&
+            line[sizeof(line)-2] != '\n' && fgetc(file) != EOF) {
+            fprintf(stderr, "Error on line %d: Line too long.\n", line_number);
+            fclose(file);
+            return 0;
+        }
 
         /* Skip empty lines and comments. */
         char *ptr = line;
 
-        while (*ptr == ' ' || *ptr == '\t' || *ptr == '\n')
+        while (*ptr == ' ' || *ptr == '\t' || *ptr == '\n' || *ptr == '\r')
             ptr++;
 
         if (*ptr == '\0' || *ptr == '#')
@@ -65,7 +71,7 @@ int load_processes(const char *filename,
         char *tokens[3 + MAX_BURSTS + 1];
         int token_count = 0;
 
-        char *token = strtok(line, " \t\n");
+        char *token = strtok(line, " \t\r\n");
 
         while (token != NULL) {
 
@@ -81,7 +87,7 @@ int load_processes(const char *filename,
             }
 
             tokens[token_count++] = token;
-            token = strtok(NULL, " \t\n");
+            token = strtok(NULL, " \t\r\n");
         }
 
         /* PID, arrival, priority and at least one CPU burst. */
@@ -97,7 +103,10 @@ int load_processes(const char *filename,
         int arrival;
         int priority;
 
-        if (!parse_integer(tokens[0], &pid) ||
+        const char *pid_text = tokens[0];
+        int pid_prefixed = pid_text[0] == 'P';
+        if (pid_prefixed) pid_text++;
+        if (!parse_integer(pid_text, &pid) ||
             !parse_integer(tokens[1], &arrival) ||
             !parse_integer(tokens[2], &priority)) {
 
@@ -150,6 +159,7 @@ int load_processes(const char *filename,
         Process p = {0};
 
         p.pid = pid;
+        p.pid_prefixed = pid_prefixed;
         p.state = NEW;
         p.priority = priority;
         p.original_priority = priority;

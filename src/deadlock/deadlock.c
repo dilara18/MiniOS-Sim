@@ -32,9 +32,17 @@ static int next_word(FILE *f, char *word)
             line_start = 1;
         c = fgetc(f);
     }
-    while (c != EOF && !isspace(c) && len < 31) {
-        word[len++] = (char)c;
+    int too_long = 0;
+    while (c != EOF && !isspace((unsigned char)c)) {
+        if (len < 31)
+            word[len++] = (char)c;
+        else
+            too_long = 1;
         c = fgetc(f);
+    }
+    if (too_long) {
+        word[0] = '!';
+        len = 1;
     }
     word[len] = '\0';
     line_start = (c == '\n');

@@ -1,0 +1,10 @@
+[0-9 P1][10-63 FREE]
+[0-9 P1][10-29 P2][30-63 FREE]
+[0-9 P1][10-29 P2][30-34 P3][35-63 FREE]
+[0-9 FREE][10-29 P2][30-34 P3][35-63 FREE]
+[0-9 FREE][10-29 P2][30-63 FREE]
+Failed requests: 0
+Total free memory: 44 KB
+Largest hole: 34 KB
+Number of holes: 2
+External fragmentation: 0.2273

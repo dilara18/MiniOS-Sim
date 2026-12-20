@@ -1,0 +1,26 @@
+
+========== SRTF RESULTS ==========
+
+Gantt Chart:
+| P1 0-2 | P3 2-11 | P5 11-17 | P8 17-25 | P1 25-35 | P6 35-49 | P4 49-65 | P2 65-83 | P7 83-103 |
+
+Process Metrics:
+--------------------------------------------------------------------------
+PID    Arrival  Completion   Turnaround   Waiting    Response  
+--------------------------------------------------------------------------
+P1     0        35           35           23         0         
+P2     1        83           82           64         64        
+P3     2        11           9            0          0         
+P4     4        65           61           45         45        
+P5     5        17           12           6          6         
+P6     6        49           43           29         29        
+P7     7        103          96           76         76        
+P8     8        25           17           9          9         
+--------------------------------------------------------------------------
+
+Average Turnaround Time: 44.38
+Average Waiting Time:    31.50
+Average Response Time:   28.62
+CPU Utilization:         100.00%
+Throughput:              7.77 processes/100 ticks
+Context Switches:        8

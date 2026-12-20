@@ -1,0 +1,157 @@
+MiniOS-Sim audit revision - external ThreadSanitizer verification
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+6.18.64
+gcc (Debian 14.2.0-19) 14.2.0
+$ make tsan
+gcc -Wall -Wextra -std=c11 -pthread -g -fsanitize=thread -Isrc src/main.c src/common/process.c src/common/input.c src/common/simulation.c src/sched/fcfs.c src/sched/sjf.c src/sched/srtf.c src/sched/priority.c src/sched/rr.c src/sched/ready_queue.c src/sched/lottery.c src/common/gen.c src/common/csem.c src/variant/variant.c src/sync/sync.c src/sync/race.c src/sync/pc.c src/sync/philo.c src/sync/smokers.c src/deadlock/deadlock.c src/mem/mem.c src/run/run.c -o minios -pthread -lm
+$ ./minios sync race -t 8 -n 100000
+mode: mutex
+expected: 800000
+actual: 800000
+elapsed: 0.6008 s
+EXIT_STATUS=0
+$ ./minios sync pc -p 3 -c 2 -b 4 -n 40 --seed 1
+[0.0009] P1 put item 1 (count=1/4)
+[0.0013] C1 got item 1 (count=0/4)
+[0.0013] P3 put item 3 (count=1/4)
+[0.0013] P2 put item 2 (count=2/4)
+[0.0015] C2 got item 3 (count=1/4)
+[0.0016] P2 put item 6 (count=2/4)
+[0.0016] C1 got item 2 (count=1/4)
+[0.0016] P1 put item 4 (count=2/4)
+[0.0017] P3 put item 5 (count=3/4)
+[0.0018] P1 put item 8 (count=4/4)
+[0.0018] C1 got item 6 (count=3/4)
+[0.0019] C2 got item 4 (count=2/4)
+[0.0019] P1 put item 10 (count=3/4)
+[0.0019] P2 put item 7 (count=4/4)
+[0.0022] C2 got item 5 (count=3/4)
+[0.0022] P3 put item 9 (count=4/4)
+[0.0023] C1 got item 8 (count=3/4)
+[0.0023] P1 put item 11 (count=4/4)
+[0.0023] C2 got item 10 (count=3/4)
+[0.0023] P2 put item 12 (count=4/4)
+[0.0025] C1 got item 7 (count=3/4)
+[0.0025] P1 put item 14 (count=4/4)
+[0.0026] C1 got item 9 (count=3/4)
+[0.0026] P1 put item 16 (count=4/4)
+[0.0027] C2 got item 11 (count=3/4)
+[0.0028] P3 put item 13 (count=4/4)
+[0.0031] C1 got item 12 (count=3/4)
+[0.0031] P1 put item 17 (count=4/4)
+[0.0032] C2 got item 14 (count=3/4)
+[0.0032] P3 put item 18 (count=4/4)
+[0.0034] C2 got item 16 (count=3/4)
+[0.0034] P2 put item 15 (count=4/4)
+[0.0035] C1 got item 13 (count=3/4)
+[0.0035] P1 put item 19 (count=4/4)
+[0.0036] C2 got item 17 (count=3/4)
+[0.0036] P2 put item 21 (count=4/4)
+[0.0038] C2 got item 18 (count=3/4)
+[0.0038] P1 put item 22 (count=4/4)
+[0.0040] C1 got item 15 (count=3/4)
+[0.0040] P3 put item 20 (count=4/4)
+[0.0041] C2 got item 19 (count=3/4)
+[0.0041] P2 put item 23 (count=4/4)
+[0.0042] C2 got item 21 (count=3/4)
+[0.0042] P1 put item 24 (count=4/4)
+[0.0042] C1 got item 22 (count=3/4)
+[0.0043] P2 put item 26 (count=4/4)
+[0.0044] C2 got item 20 (count=3/4)
+[0.0044] P2 put item 28 (count=4/4)
+[0.0045] C1 got item 23 (count=3/4)
+[0.0046] P1 put item 27 (count=4/4)
+[0.0049] C2 got item 24 (count=3/4)
+[0.0049] P3 put item 25 (count=4/4)
+[0.0050] C1 got item 26 (count=3/4)
+[0.0050] P1 put item 30 (count=4/4)
+[0.0053] C1 got item 28 (count=3/4)
+[0.0053] P2 put item 29 (count=4/4)
+[0.0053] C2 got item 27 (count=3/4)
+[0.0053] P1 put item 32 (count=4/4)
+[0.0055] C2 got item 25 (count=3/4)
+[0.0055] P3 put item 31 (count=4/4)
+[0.0056] C1 got item 30 (count=3/4)
+[0.0056] P1 put item 34 (count=4/4)
+[0.0058] C2 got item 29 (count=3/4)
+[0.0058] C1 got item 32 (count=2/4)
+[0.0058] P1 put item 36 (count=3/4)
+[0.0058] P2 put item 33 (count=4/4)
+[0.0061] C1 got item 31 (count=3/4)
+[0.0061] C2 got item 34 (count=2/4)
+[0.0061] P3 put item 35 (count=3/4)
+[0.0061] P1 put item 37 (count=4/4)
+[0.0062] C2 got item 36 (count=3/4)
+[0.0062] C1 got item 33 (count=2/4)
+[0.0062] P3 put item 39 (count=3/4)
+[0.0064] P1 put item 40 (count=4/4)
+[0.0064] C2 got item 35 (count=3/4)
+[0.0065] P2 put item 38 (count=4/4)
+[0.0067] C1 got item 37 (count=3/4)
+[0.0068] C2 got item 39 (count=2/4)
+[0.0072] C1 got item 40 (count=1/4)
+[0.0074] C2 got item 38 (count=0/4)
+consumed: 40/40 checksum: 820
+VERIFIED
+EXIT_STATUS=0
+$ ./minios sync philo -n 5 -m 10 --strategy ordered --seed 1
+strategy: ordered
+P0 meals=10 longest_wait=0.0010 s
+P1 meals=10 longest_wait=0.0007 s
+P2 meals=10 longest_wait=0.0006 s
+P3 meals=10 longest_wait=0.0002 s
+P4 meals=10 longest_wait=0.0008 s
+EXIT_STATUS=0
+$ ./minios sync philo -n 5 -m 10 --strategy waiter --seed 1
+strategy: waiter
+P0 meals=10 longest_wait=0.0007 s
+P1 meals=10 longest_wait=0.0007 s
+P2 meals=10 longest_wait=0.0005 s
+P3 meals=10 longest_wait=0.0007 s
+P4 meals=10 longest_wait=0.0005 s
+EXIT_STATUS=0
+$ ./minios sync smokers -n 20 --seed 1
+round 1: agent puts tobacco and paper
+smoker with matches smokes
+round 2: agent puts paper and matches
+smoker with tobacco smokes
+round 3: agent puts matches and tobacco
+smoker with paper smokes
+round 4: agent puts paper and matches
+smoker with tobacco smokes
+round 5: agent puts paper and matches
+smoker with tobacco smokes
+round 6: agent puts matches and tobacco
+smoker with paper smokes
+round 7: agent puts paper and matches
+smoker with tobacco smokes
+round 8: agent puts tobacco and paper
+smoker with matches smokes
+round 9: agent puts paper and matches
+smoker with tobacco smokes
+round 10: agent puts paper and matches
+smoker with tobacco smokes
+round 11: agent puts tobacco and paper
+smoker with matches smokes
+round 12: agent puts tobacco and paper
+smoker with matches smokes
+round 13: agent puts paper and matches
+smoker with tobacco smokes
+round 14: agent puts paper and matches
+smoker with tobacco smokes
+round 15: agent puts matches and tobacco
+smoker with paper smokes
+round 16: agent puts tobacco and paper
+smoker with matches smokes
+round 17: agent puts tobacco and paper
+smoker with matches smokes
+round 18: agent puts tobacco and paper
+smoker with matches smokes
+round 19: agent puts matches and tobacco
+smoker with paper smokes
+round 20: agent puts paper and matches
+smoker with tobacco smokes
+cigarettes: 20
+VERIFIED
+EXIT_STATUS=0

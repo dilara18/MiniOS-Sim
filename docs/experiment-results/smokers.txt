@@ -1,0 +1,42 @@
+round 1: agent puts tobacco and paper
+smoker with matches smokes
+round 2: agent puts paper and matches
+smoker with tobacco smokes
+round 3: agent puts matches and tobacco
+smoker with paper smokes
+round 4: agent puts paper and matches
+smoker with tobacco smokes
+round 5: agent puts paper and matches
+smoker with tobacco smokes
+round 6: agent puts matches and tobacco
+smoker with paper smokes
+round 7: agent puts paper and matches
+smoker with tobacco smokes
+round 8: agent puts tobacco and paper
+smoker with matches smokes
+round 9: agent puts paper and matches
+smoker with tobacco smokes
+round 10: agent puts paper and matches
+smoker with tobacco smokes
+round 11: agent puts tobacco and paper
+smoker with matches smokes
+round 12: agent puts tobacco and paper
+smoker with matches smokes
+round 13: agent puts paper and matches
+smoker with tobacco smokes
+round 14: agent puts paper and matches
+smoker with tobacco smokes
+round 15: agent puts matches and tobacco
+smoker with paper smokes
+round 16: agent puts tobacco and paper
+smoker with matches smokes
+round 17: agent puts tobacco and paper
+smoker with matches smokes
+round 18: agent puts tobacco and paper
+smoker with matches smokes
+round 19: agent puts matches and tobacco
+smoker with paper smokes
+round 20: agent puts paper and matches
+smoker with tobacco smokes
+cigarettes: 20
+VERIFIED

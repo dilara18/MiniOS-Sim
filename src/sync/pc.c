@@ -62,6 +62,8 @@ static void *consumer(void *arg)
         head = (head + 1) % cap;
         count--;
         sync_check(count >= 0 && count <= cap, "buffer count in range");
+        sync_check(item >= 1 && item <= total, "item in range");
+        sync_check(seen[item] == 0, "no duplicate item");
         seen[item]++;
         printf("[%.4f] C%d got item %d (count=%d/%d)\n",
                sync_now() - start_time, w->id, item, count, cap);

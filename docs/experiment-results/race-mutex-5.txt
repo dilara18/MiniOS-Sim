@@ -1,0 +1,4 @@
+mode: mutex
+expected: 800000
+actual: 800000
+elapsed: 0.0617 s

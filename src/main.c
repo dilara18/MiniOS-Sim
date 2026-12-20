@@ -10,11 +10,13 @@
 #include "variant/variant.h"
 #include "sync/sync.h"
 #include "deadlock/deadlock.h"
+#include "mem/mem.h"
+#include "run/run.h"
 
 static void print_usage(const char *program)
 {
-    fprintf(stderr, "Usage: %s sched -a fcfs|sjf|srtf|prio|rr "
-            "[-q Q] [-c C] [--aging N] [--trace] [--csv] FILE "
+    fprintf(stderr, "Usage: %s sched -a fcfs|sjf|srtf|prio|rr|lottery|hrn "
+            "[-q Q] [--seed S] [-c C] [--aging N] [--trace] [--csv] FILE "
             "or %s sched --compare [-q Q] FILE\n", program, program);
 }
 
@@ -30,6 +32,10 @@ static int parse_policy(const char *name, SchedulingPolicy *policy)
         *policy = PRIORITY_POLICY;
     else if ((strcmp(name, "RR") == 0 || strcmp(name, "rr") == 0))
         *policy = RR_POLICY;
+    else if (strcmp(name, "lottery") == 0)
+        *policy = LOTTERY_POLICY;
+    else if (strcmp(name, "hrn") == 0)
+        *policy = HRN_POLICY;
     else
         return 0;
 
@@ -44,6 +50,8 @@ static const char *policy_name(SchedulingPolicy policy)
         case SRTF_POLICY: return "SRTF";
         case PRIORITY_POLICY: return "PRIORITY";
         case RR_POLICY: return "RR";
+        case LOTTERY_POLICY: return "LOTTERY";
+        case HRN_POLICY: return "HRN";
         default: return "UNKNOWN";
     }
 }
@@ -106,7 +114,7 @@ static void print_csv(const SimulationResult *result)
     puts("pid,arrival,completion,turnaround,waiting,response");
     for (int i = 0; i < result->process_count; i++) {
         const ProcessMetrics *pm = &result->process_metrics[i];
-        printf("%d,%d,%d,%d,%d,%d\n", pm->pid, pm->arrival_time,
+        printf("%s%d,%d,%d,%d,%d,%d\n", pm->pid_prefixed ? "P" : "", pm->pid, pm->arrival_time,
                pm->completion_time, pm->turnaround_time,
                pm->waiting_time, pm->response_time);
     }
@@ -170,6 +178,14 @@ static int parse_number(const char *arg, int minimum, int *out)
 
 int main(int argc, char *argv[])
 {
+    if (argc > 1 && strcmp(argv[1], "run") == 0)
+        return run_command(argc - 1, argv + 1);
+    if (argc > 1 && strcmp(argv[1], "fs") == 0) {
+        fprintf(stderr, "not implemented\n");
+        return 1;
+    }
+    if (argc > 1 && strcmp(argv[1], "mem") == 0)
+        return mem_command(argc - 1, argv + 1);
     if (argc > 1 && strcmp(argv[1], "variant") == 0)
         return variant_command(argc - 1, argv + 1);
     if (argc > 1 && strcmp(argv[1], "sync") == 0)
@@ -178,6 +194,7 @@ int main(int argc, char *argv[])
         return deadlock_command(argc - 1, argv + 1);
 
     int quantum = 4, cost = 0, aging = 0;
+    uint32_t seed = 1;
     int trace = 0, csv = 0, compare = 0, has_policy = 0;
     SchedulingPolicy policy = FCFS_POLICY;
     const char *file = NULL;
@@ -200,7 +217,13 @@ int main(int argc, char *argv[])
     for (int i = start; i < argc; i++) {
         const char *arg = argv[i];
         if (strcmp(arg, "-a") == 0) {
-            if (has_policy || ++i >= argc || !parse_policy(argv[i], &policy))
+            if (++i >= argc || has_policy)
+                goto bad_args;
+            if (!strcmp(argv[i], "mlfq")) {
+                fprintf(stderr, "not implemented\n");
+                return 1;
+            }
+            if (!parse_policy(argv[i], &policy))
                 goto bad_args;
             has_policy = 1;
         } else if (strcmp(arg, "--compare") == 0) {
@@ -208,6 +231,15 @@ int main(int argc, char *argv[])
         } else if (strcmp(arg, "-q") == 0) {
             if (++i >= argc || !parse_number(argv[i], 1, &quantum))
                 goto bad_args;
+        } else if (strcmp(arg, "--seed") == 0) {
+            if (++i >= argc || argv[i][0] == '-')
+                goto bad_args;
+            char *end;
+            errno = 0;
+            unsigned long long value = strtoull(argv[i], &end, 10);
+            if (errno || end == argv[i] || *end || value > UINT32_MAX)
+                goto bad_args;
+            seed = (uint32_t)value;
         } else if (strcmp(arg, "-c") == 0) {
             if (++i >= argc || !parse_number(argv[i], 0, &cost))
                 goto bad_args;
@@ -236,6 +268,7 @@ int main(int argc, char *argv[])
     if (compare)
         return print_comparison(processes, count, quantum, cost, aging);
 
+    set_scheduler_seed((uint32_t)seed);
     set_trace_enabled(trace && !csv);
     SimulationResult result;
     if (!simulate_with_options(processes, count, policy, quantum, cost,

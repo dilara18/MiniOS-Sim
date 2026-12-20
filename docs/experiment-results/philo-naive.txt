@@ -1,0 +1,6 @@
+DEADLOCK suspected
+P0 holds fork 0, waits for fork 1
+P1 holds fork 1, waits for fork 2
+P2 holds fork 2, waits for fork 3
+P3 holds fork 3, waits for fork 4
+P4 holds fork 4, waits for fork 0

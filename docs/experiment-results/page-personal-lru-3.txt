@@ -1,0 +1,3 @@
+References: 30
+Page faults: 21
+Hit ratio: 0.3000

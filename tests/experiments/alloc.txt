@@ -1,0 +1,12 @@
+A P1 15
+A P2 5
+A P3 10
+A P4 5
+F P1
+F P3
+A P5 9
+A P6 12
+A P7 22
+F P2
+A P8 4
+A P9 11

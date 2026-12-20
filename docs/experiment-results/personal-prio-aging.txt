@@ -1,0 +1,26 @@
+
+========== PRIORITY RESULTS ==========
+
+Gantt Chart:
+| P1 0-1 | IDLE 1-2 | P2 2-4 | P3 4-8 | P4 8-11 | P6 11-14 | P1 14-17 | P2 17-20 | P5 20-28 | P7 28-29 | P8 29-37 | P3 37-42 | P4 42-50 | P1 50-54 | P2 54-57 | P5 57-58 | P7 58-66 | P8 66-71 | IDLE 71-74 | P7 74-82 |
+
+Process Metrics:
+--------------------------------------------------------------------------
+PID    Arrival  Completion   Turnaround   Waiting    Response  
+--------------------------------------------------------------------------
+P1     0        54           54           38         0         
+P2     2        57           55           43         0         
+P3     4        42           38           23         0         
+P4     4        50           46           27         4         
+P5     4        58           54           43         16        
+P6     4        14           10           7          7         
+P7     6        82           76           43         22        
+P8     9        71           62           42         20        
+--------------------------------------------------------------------------
+
+Average Turnaround Time: 49.38
+Average Waiting Time:    33.25
+Average Response Time:   8.62
+CPU Utilization:         95.12%
+Throughput:              9.76 processes/100 ticks
+Context Switches:        17
