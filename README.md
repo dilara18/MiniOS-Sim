@@ -239,3 +239,34 @@ Bonus commands:
 ./minios sched -a hrn tests/final/lottery.txt
 ./minios mem page -a clock -f 3 --pages tests/final/pages-check.txt
 ```
+
+## Integrated Kernel Example
+
+Input: [kernel-simple.txt](tests/final/kernel-simple.txt)
+
+Build and run:
+
+    make clean && make
+    ./minios run tests/final/kernel-simple.txt
+
+Expected admission order:
+
+- t=0: P1 is admitted to memory [0-9].
+- t=1: P1 requests one resource and it is granted.
+- t=2: P1 terminates and releases its memory and resources.
+- t=2: P2 is admitted to memory [0-9].
+- t=4: P2 terminates.
+
+Expected final memory state:
+
+- Total memory: 10 units
+- Used memory: 0 units
+- Free memory: 10 units
+- Free address range: [0-9]
+- Available resources: 1
+
+The final memory state follows from both processes
+terminating and releasing their allocations.
+
+Expected output: [kernel-simple.out](tests/final/kernel-simple.out).
+
