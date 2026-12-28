@@ -223,7 +223,36 @@ typedef struct { int pid, start, end; } Segment;
 #define SEGMENTS 200000
 static Segment gantt[SEGMENTS];
 
-static int simulate_kernel(Kernel *k)
+/* At completion, all jobs must have released their memory and resources.
+   First fit must find the entire memory as one contiguous free range. */
+static int report_final_state(const Kernel *k)
+{
+    for (int i = 0; i < k->count; i++) {
+        const Job *p = &k->jobs[i];
+        if (p->state != TERMINATED || p->address != -1)
+            return fail("final memory still allocated");
+        for (int r = 0; r < k->nr; r++)
+            if (p->alloc[r] != 0)
+                return fail("final process resources still allocated");
+    }
+    if (first_fit(k, k->mem) != 0)
+        return fail("final memory is not one free block");
+
+    for (int r = 0; r < k->nr; r++)
+        if (k->available[r] != k->total[r])
+            return fail("final resources not fully returned");
+
+    printf("Final memory map: [0-%d FREE]\n", k->mem - 1);
+    puts("Free blocks: 1");
+    printf("Used memory: 0\nFree memory: %d\n", k->mem);
+    printf("Available resources:");
+    for (int r = 0; r < k->nr; r++)
+        printf(" %d", k->available[r]);
+    putchar('\n');
+    return 0;
+}
+
+static int simulate_kernel(Kernel *k, int show_final_state)
 {
     int count = 0, order = 0, current = -1, used = 0, segments = 0;
     int t = 0;
@@ -355,19 +384,21 @@ static int simulate_kernel(Kernel *k)
         Job *p = &k->jobs[i];
         printf("P%d %d %d %d %d\n", p->pid, p->arrival, p->admitted, p->complete, p->blocked);
     }
-    return 0;
+    return show_final_state ? report_final_state(k) : 0;
 }
 
 int run_command(int argc, char *argv[])
 {
-    if (argc != 2) return fail("usage: minios run FILE");
+    int show_final_state = argc == 3 && !strcmp(argv[2], "--final-state");
+    if (argc != 2 && !show_final_state)
+        return fail("usage: minios run FILE [--final-state]");
     FILE *fp = fopen(argv[1], "r");
     if (!fp) return fail("cannot open kernel input");
     Kernel *k = calloc(1, sizeof(*k));
     if (!k) { fclose(fp); return fail("out of memory"); }
     int valid = parse(k, fp);
     fclose(fp);
-    int status = valid ? simulate_kernel(k) : fail("invalid kernel input");
+    int status = valid ? simulate_kernel(k, show_final_state) : fail("invalid kernel input");
     free(k);
     return status;
 }

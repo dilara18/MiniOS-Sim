@@ -37,6 +37,8 @@ done
 check alloc-next mem alloc -a next -m 40 "$d/alloc-next.txt"
 check kernel-check run "$d/kernel-check.txt"
 check kernel-simple run "$d/kernel-simple.txt"
+check kernel-simple-state run "$d/kernel-simple.txt" --final-state
+check kernel-check-state run "$d/kernel-check.txt" --final-state
 ./minios sync pc -p 3 -c 2 -b 2 -n 40 --seed 3 > "$temp/out"
 grep -x 'consumed: 40/40 checksum: 820' "$temp/out" >/dev/null
 grep -x VERIFIED "$temp/out" >/dev/null

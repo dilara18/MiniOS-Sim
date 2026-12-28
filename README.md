@@ -270,3 +270,27 @@ terminating and releasing their allocations.
 
 Expected output: [kernel-simple.out](tests/final/kernel-simple.out).
 
+To verify the final memory and resource state automatically:
+
+    ./minios run tests/final/kernel-simple.txt --final-state
+    make test
+
+The optional flag inspects the actual kernel state after the last process
+terminates. It checks that every job has released its memory and resources,
+that first fit can allocate the entire memory as one contiguous range, and
+that each available resource count equals its original total.
+
+Expected additional output:
+
+    Final memory map: [0-9 FREE]
+    Free blocks: 1
+    Used memory: 0
+    Free memory: 10
+    Available resources: 1
+
+The regression suite compares the complete output with
+[kernel-simple-state.out](tests/final/kernel-simple-state.out) and also
+checks the larger, multi-resource
+[kernel-check-state.out](tests/final/kernel-check-state.out) case.
+The original run output is unchanged when the flag is omitted.
+
